@@ -183,21 +183,13 @@ import { getFirestore, collection, addDoc, doc, updateDoc, onSnapshot, serverTim
   deleteDoc, query, where }
   from 'https://www.gstatic.com/firebasejs/12.12.0/firebase-firestore.js';
 
-// ▼▼▼ PASTE YOUR FIREBASE CONFIG HERE ▼▼▼
 const firebaseConfig = {
   apiKey: "AIzaSyDIVCNexKRWotjmreeZGR2TkqsDNJ6bKzU",
   authDomain: "carita-and-ram-wedding.firebaseapp.com",
   projectId: "carita-and-ram-wedding",
   appId: "1:992954764087:web:b38a2bf6f99054e24d28b2"
 };
-// ▲▲▲ ------------------------------ ▲▲▲
 
-  // Initialize Firebase
-  const app = initializeApp(firebaseConfig);
-  const analytics = getAnalytics(app);
-</script>
-
-// The host account you create in Firebase (step in the guide). Only the password is typed on the page.
 const HOST_EMAIL = "host@carita-ram.wedding";
 
 const $ = id => document.getElementById(id);
@@ -213,7 +205,7 @@ function render() {
     const li = document.createElement('li');
     li.className = 'card';
     const body = document.createElement('div');
-    body.textContent = q.text;           // textContent keeps guest input harmless
+    body.textContent = q.text;
     const who = document.createElement('small');
 
     const liked = q.likedBy.includes(uid);
@@ -274,7 +266,6 @@ try {
     isHost = !user.isAnonymous;
     $('hostBtn').textContent = isHost ? 'Log out (host)' : 'Host login';
     const all = collection(db, 'questions');
-    // Guests only ever receive questions that are not hidden.
     stop = onSnapshot(isHost ? all : query(all, where('hidden', '==', false)), snap => {
       questions = snap.docs.map(d => ({ id: d.id, ...d.data() }));
       render();
