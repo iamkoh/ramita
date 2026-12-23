@@ -3,7 +3,7 @@ service cloud.firestore {
   match /databases/{database}/documents {
     // Paste the host's User UID from Firebase Authentication between the quotes.
     function isHost() {
-      return request.auth != null && request.auth.uid == 'PASTE_HOST_UID';
+      return request.auth != null && request.auth.uid == 'sMbKS6OTnGfE18jxQrKTaTo0ExF2';
     }
 
     match /questions/{id} {
