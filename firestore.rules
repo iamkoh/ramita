@@ -1,0 +1,42 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Paste the host's User UID from Firebase Authentication between the quotes.
+    function isHost() {
+      return request.auth != null && request.auth.uid == 'PASTE_HOST_UID';
+    }
+
+    match /questions/{id} {
+      allow read: if isHost() || (request.auth != null && resource.data.hidden == false);
+
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['text', 'name', 'createdAt', 'likedBy', 'hidden'])
+        && request.resource.data.keys().hasAll(['text', 'name', 'createdAt', 'likedBy', 'hidden'])
+        && request.resource.data.text is string
+        && request.resource.data.text.size() > 0
+        && request.resource.data.text.size() <= 500
+        && request.resource.data.name is string
+        && request.resource.data.name.size() <= 40
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.likedBy == []
+        && request.resource.data.hidden == false;
+
+      // Guests may only add or remove their own heart.
+      allow update: if request.auth != null
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likedBy'])
+        && (
+          (!(request.auth.uid in resource.data.likedBy)
+            && request.resource.data.likedBy == resource.data.likedBy.concat([request.auth.uid]))
+          ||
+          (request.auth.uid in resource.data.likedBy
+            && request.resource.data.likedBy == resource.data.likedBy.removeAll([request.auth.uid]))
+        );
+
+      // Only the host can hide, unhide or delete.
+      allow update: if isHost()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['hidden'])
+        && request.resource.data.hidden is bool;
+      allow delete: if isHost();
+    }
+  }
+}
